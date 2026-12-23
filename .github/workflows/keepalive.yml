@@ -13,7 +13,7 @@ on:
 
 permissions:
   actions: write
-  contents: read
+  contents: write
 
 jobs:
   restart:
@@ -29,14 +29,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: 安装系统依赖
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y xvfb
-          wget -q -O /tmp/google-chrome-stable_current_amd64.deb \
-            https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-          sudo dpkg -i /tmp/google-chrome-stable_current_amd64.deb || sudo apt-get install -f -y
 
       - name: 安装 Python 依赖
         run: |
@@ -64,14 +56,14 @@ jobs:
           INPUT_ACCOUNTS: ${{ inputs.accounts }}
         run: python -u scripts/keepalive.py
 
-      - name: 上传截图
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: wispbyte-screenshots-${{ github.run_number }}
-          path: output/screenshots/*.png
-          retention-days: 7
-          if-no-files-found: ignore
+      # - name: 上传截图
+      #   if: always()
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: wispbyte-screenshots-${{ github.run_number }}
+      #     path: output/screenshots/*.png
+      #     retention-days: 7
+      #     if-no-files-found: ignore
 
       - name: 保活（重新启用 workflow，防止 60 天无活动被停用）
         if: always()
