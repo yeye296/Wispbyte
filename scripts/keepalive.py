@@ -1077,7 +1077,8 @@ def build_sb(user_data_dir: str):
     # uc_gui_click_captcha 依赖真实/虚拟显示，Linux 无 DISPLAY 时用 xvfb
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         kwargs["xvfb"] = True
-    kwargs["headed"] = True
+        log("启用虚拟显示器 (Xvfb) GUI 模式")
+    # kwargs["headed"] = True
     return SB(**kwargs)
 
 
