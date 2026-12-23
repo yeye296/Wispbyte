@@ -35,14 +35,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install seleniumbase pyvirtualdisplay requests
 
-      - name: Install Chrome, Xvfb & Cloudflare WARP
-        run: |
-          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
-          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
-          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ./google-chrome-stable_current_amd64.deb cloudflare-warp xvfb xauth python3-tk scrot unzip
-          rm -f google-chrome-stable_current_amd64.deb
+      # - name: Install Chrome, Xvfb & Cloudflare WARP
+      #   run: |
+      #     curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+      #     echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+      #     wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+      #     sudo apt-get update
+      #     sudo apt-get install -y --no-install-recommends ./google-chrome-stable_current_amd64.deb cloudflare-warp xvfb xauth python3-tk scrot unzip
+      #     rm -f google-chrome-stable_current_amd64.deb
 
       - name: 执行保活脚本
         env:
