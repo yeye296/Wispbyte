@@ -18,8 +18,8 @@ permissions:
 jobs:
   restart:
     name: 执行保活脚本
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
 
     steps:
       - name: 检出仓库
@@ -49,6 +49,26 @@ jobs:
           stack: dual
           mode: client
 
+      - name: 配置 DNS 并验证 WARP
+        run: |
+          set -euo pipefail
+          sudo systemctl stop systemd-resolved 2>/dev/null || true
+          sudo systemctl disable systemd-resolved 2>/dev/null || true
+          sudo rm -f /etc/resolv.conf
+          echo -e "nameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 1.0.0.1" | sudo tee /etc/resolv.conf
+          sudo chattr +i /etc/resolv.conf 2>/dev/null || true
+          sleep 3
+          # echo "[INFO] DNS 测试:"
+          # nslookup dashboard.katabump.com 1.1.1.1 || echo "[WARN] 解析失败"
+          # echo ""
+          for i in {1..30}; do
+            status=$(curl -s --max-time 5 https://www.cloudflare.com/cdn-cgi/trace | grep -oP 'warp=\K\w+' || echo unknown)
+            [[ "$status" =~ ^(on|plus)$ ]] && echo "WARP 已连接" && break
+            echo "WARP 连接中... ($i/30)"
+            sleep 2
+          done
+          echo -n "出口 IP: " && curl -s https://api.ipify.org && echo
+          
       - name: 执行保活脚本
         env:
           WISPBYTE_1: ${{ secrets.WISPBYTE_1 }}
@@ -61,14 +81,14 @@ jobs:
           INPUT_ACCOUNTS: ${{ inputs.accounts }}
         run: python -u scripts/keepalive.py
 
-#      - name: 上传截图
-#        if: always()
-#        uses: actions/upload-artifact@v4
-#        with:
-#          name: wispbyte-screenshots-${{ github.run_number }}
-#          path: output/screenshots/*.png
-#          retention-days: 7
-#          if-no-files-found: ignore
+      - name: 上传截图
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wispbyte-screenshots-${{ github.run_number }}
+          path: output/screenshots/*.png
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: 保活（重新启用 workflow，防止 60 天无活动被停用）
         if: always()
