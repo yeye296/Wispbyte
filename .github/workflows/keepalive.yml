@@ -43,32 +43,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install seleniumbase pyvirtualdisplay requests
 
-      - name: 启用 WARP 网络
-        uses: fscarmen/warp-on-actions@v1.3
-        with:
-          stack: dual
-          mode: client
-
-      - name: 配置 DNS 并验证 WARP
+      - name: Install Chrome, Xvfb & Cloudflare WARP
         run: |
-          set -euo pipefail
-          sudo systemctl stop systemd-resolved 2>/dev/null || true
-          sudo systemctl disable systemd-resolved 2>/dev/null || true
-          sudo rm -f /etc/resolv.conf
-          echo -e "nameserver 1.1.1.1\nnameserver 8.8.8.8\nnameserver 1.0.0.1" | sudo tee /etc/resolv.conf
-          sudo chattr +i /etc/resolv.conf 2>/dev/null || true
-          sleep 3
-          # echo "[INFO] DNS 测试:"
-          # nslookup dashboard.katabump.com 1.1.1.1 || echo "[WARN] 解析失败"
-          # echo ""
-          for i in {1..30}; do
-            status=$(curl -s --max-time 5 https://www.cloudflare.com/cdn-cgi/trace | grep -oP 'warp=\K\w+' || echo unknown)
-            [[ "$status" =~ ^(on|plus)$ ]] && echo "WARP 已连接" && break
-            echo "WARP 连接中... ($i/30)"
-            sleep 2
-          done
-          echo -n "出口 IP: " && curl -s https://api.ipify.org && echo
-          
+          curl -fsSL https://pkg.cloudflareclient.com/pubkey.gpg | sudo gpg --yes --dearmor --output /usr/share/keyrings/cloudflare-warp-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/cloudflare-warp-archive-keyring.gpg] https://pkg.cloudflareclient.com/ $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/cloudflare-client.list
+          wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ./google-chrome-stable_current_amd64.deb cloudflare-warp xvfb xauth python3-tk scrot unzip
+          rm -f google-chrome-stable_current_amd64.deb
+
       - name: 执行保活脚本
         env:
           WISPBYTE_1: ${{ secrets.WISPBYTE_1 }}
